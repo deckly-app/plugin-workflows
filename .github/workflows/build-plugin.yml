@@ -1,0 +1,141 @@
+# The approved Deckly plugin build. A plugin's own workflow calls it by a full
+# commit; it packs the plugin on Linux, Windows and macOS, joins the packs
+# into one package and has GitHub sign where that package came from.
+#
+# `build` runs the plugin's code and may only read its repository. `merge`
+# reads what that code left behind and may do nothing on GitHub. `attest` may
+# sign, and runs neither. No job is given a secret.
+name: Build plugin
+
+on:
+  workflow_call:
+    inputs:
+      project-dir:
+        description: The folder with the plugin's Cargo.toml and Cargo.lock
+        type: string
+        default: .
+    outputs:
+      artifact-id:
+        description: The workflow artifact that holds plugin.decklyPlugin
+        value: ${{ jobs.merge.outputs.package }}
+      attestation-url:
+        description: GitHub's page for the signed evidence
+        value: ${{ jobs.attest.outputs.url }}
+
+permissions: {}
+
+env:
+  # Also wins over a rust-toolchain.toml in the plugin.
+  RUSTUP_TOOLCHAIN: 1.99.1
+  DECKLY_CLI: 0.0.2
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build on ${{ matrix.name }}
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        include:
+          - name: linux
+            os: ubuntu-24.04
+          - name: windows
+            os: windows-2025
+          - name: macos
+            os: macos-26
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    # Later jobs take the packs by these numbers. Other jobs of the caller's
+    # workflow can upload artifacts to the same run, under any name.
+    outputs:
+      linux: ${{ matrix.name == 'linux' && steps.upload.outputs.artifact-id || '' }}
+      windows: ${{ matrix.name == 'windows' && steps.upload.outputs.artifact-id || '' }}
+      macos: ${{ matrix.name == 'macos' && steps.upload.outputs.artifact-id || '' }}
+    steps:
+      # Before the checkout, so the plugin's Cargo settings do not apply.
+      - name: Install Rust and deckly-cli
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          cargo install deckly-cli --version "$DECKLY_CLI" --locked
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit that GitHub signs as the source.
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Test
+        # Fails when Cargo.lock is missing or out of date.
+        run: cargo test --locked
+        working-directory: ${{ inputs.project-dir }}
+      - name: Pack
+        run: deckly-cli pack -o "$RUNNER_TEMP/$NAME.decklyPlugin"
+        working-directory: ${{ inputs.project-dir }}
+        env:
+          NAME: ${{ matrix.name }}
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deckly-pack-${{ matrix.name }}
+          path: ${{ runner.temp }}/${{ matrix.name }}.decklyPlugin
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    name: Join the packs
+    needs: build
+    if: needs.build.outputs.linux != '' && needs.build.outputs.windows != '' && needs.build.outputs.macos != ''
+    permissions: {}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      package: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - name: Install Rust and deckly-cli
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          cargo install deckly-cli --version "$DECKLY_CLI" --locked
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.linux }},${{ needs.build.outputs.windows }},${{ needs.build.outputs.macos }}
+          path: packs
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Join
+        # By name, so a missing system stops the build.
+        run: >-
+          deckly-cli pack --merge
+          packs/linux.decklyPlugin packs/windows.decklyPlugin packs/macos.decklyPlugin
+          -o plugin.decklyPlugin
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deckly-package
+          path: plugin.decklyPlugin
+          if-no-files-found: error
+
+  attest:
+    name: Sign the evidence
+    needs: merge
+    # Without an ID download-artifact defaults to every artifact in the run.
+    if: needs.merge.outputs.package != ''
+    permissions:
+      id-token: write
+      attestations: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      url: ${{ steps.attest.outputs.attestation-url }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.merge.outputs.package }}
+          path: package
+          merge-multiple: true
+          digest-mismatch: error
+      - id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: package/plugin.decklyPlugin

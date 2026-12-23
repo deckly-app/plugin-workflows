@@ -1,0 +1,36 @@
+[
+  {
+    "verificationResult": {
+      "mediaType": "application/vnd.dev.sigstore.verificationresult+json;version=0.1",
+      "signature": {
+        "certificate": {
+          "certificateIssuer": "CN=sigstore-intermediate,O=sigstore.dev",
+          "subjectAlternativeName": "https://github.com/deckly-app/plugin-workflows/.github/workflows/build-plugin.yml@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "issuer": "https://token.actions.githubusercontent.com",
+          "buildSignerURI": "https://github.com/deckly-app/plugin-workflows/.github/workflows/build-plugin.yml@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "buildSignerDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "runnerEnvironment": "github-hosted",
+          "sourceRepositoryURI": "https://github.com/example/dice",
+          "sourceRepositoryDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sourceRepositoryRef": "refs/tags/v0.0.1",
+          "sourceRepositoryIdentifier": "212613049",
+          "buildConfigURI": "https://github.com/example/dice/.github/workflows/release.yml@refs/tags/v0.0.1",
+          "buildConfigDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "runInvocationURI": "https://github.com/example/dice/actions/runs/49898843460/attempts/1"
+        }
+      },
+      "statement": {
+        "_type": "https://in-toto.io/Statement/v1",
+        "subject": [
+          {
+            "name": "plugin.decklyPlugin",
+            "digest": {
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            }
+          }
+        ],
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    }
+  }
+]

@@ -1,0 +1,27 @@
+[workspace]
+# The sample is a plugin project of its own, built the way an author's is.
+exclude = ["sample"]
+
+[package]
+name = "deckly-verify-build"
+description = "Checks that a Deckly package was built by an approved workflow from one source commit"
+version = "0.0.1"
+edition = "2024"
+license = "MIT"
+rust-version = "1.95"
+repository = "https://github.com/deckly-app/plugin-workflows"
+publish = false
+
+[dependencies]
+lexopt = "0.3.2"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.11.3"
+
+[dev-dependencies]
+serde-saphyr = "3.1.0"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
