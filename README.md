@@ -3,7 +3,7 @@
 The shared build for plugins in the [Deckly](https://github.com/deckly-app/Deckly)
 Marketplace, and the check that a package really came from it.
 
-Status: proven on GitHub with the sample here; not yet from another repository. See
+Status: proven on GitHub, here and from another repository. See
 [docs/hosted-proof.md](docs/hosted-proof.md).
 
 ## Build a plugin

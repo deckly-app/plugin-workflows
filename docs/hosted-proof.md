@@ -71,8 +71,6 @@ source `4a4d6fd5d7528251f518fcf88c04d43cf53cd501`, checked on 2026-12-24.
   Attestations write only for `attest` and `impostor`. Every job ran on a
   GitHub image.
 
-Run 2 has not been made.
-
 ## Run 2: a plugin in another repository
 
 Run 1 distinguishes the commits but uses the same repository for both.
@@ -80,6 +78,19 @@ Before T04 is closed, repeat checks 1, 5 and 6 with the same inert sample
 in a separately approved public repository. Use its source commit and
 repository for verification but keep the same builder path and pin. Check
 also that `--repo deckly-app/plugin-workflows` refuses that package.
+
+## Result of run 2
+
+[Run 51633456447](https://github.com/deckly-app/build-sample/actions/runs/51633456447),
+attempt 2, source `deckly-app/build-sample@0d42abaa92f99c85afbb30bf2c927f3dd4b28607`,
+checked on 2026-12-24. In attempt 1 GitHub had no macOS runner free; nothing
+was signed.
+
+- Checks 1, 5 and 6 gave the results in the table, as did a changed file.
+  `--repo deckly-app/plugin-workflows` was refused.
+- Package SHA-256: `db517121a15a01aa557d9d367deff4a2f357b9465ff46da6de86fc06db187c3f`.
+  Its manifest names all three systems.
+- The job permissions and GitHub images were as in run 1.
 
 ## Checked locally on 2026-12-23
 
