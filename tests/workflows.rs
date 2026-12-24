@@ -134,6 +134,26 @@ fn the_signed_source_is_the_one_that_is_built() {
     assert!(!with.contains_key("repository"));
 }
 
+/// Git for Windows writes text files with CRLF unless told not to. The same
+/// icon then differs between the packs, and they cannot be joined.
+#[test]
+fn every_system_builds_the_same_source_bytes() {
+    let build = parse(BUILD);
+    let steps = steps(&build["jobs"]["build"]);
+    let at = |found: &dyn Fn(&Value) -> bool| steps.iter().position(|step| found(step));
+    let kept = at(&|step| {
+        step["run"]
+            .as_str()
+            .is_some_and(|run| run.trim() == "git config --global core.autocrlf false")
+    });
+    let checkout = at(&|step| {
+        step["uses"]
+            .as_str()
+            .is_some_and(|uses| uses.starts_with("actions/checkout@"))
+    });
+    assert!(kept.is_some() && kept < checkout, "{kept:?} {checkout:?}");
+}
+
 #[test]
 fn every_action_is_pinned_to_a_commit() {
     for text in [BUILD, SAMPLE] {

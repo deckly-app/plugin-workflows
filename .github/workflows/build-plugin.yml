@@ -61,6 +61,9 @@ jobs:
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
           cargo install deckly-cli --version "$DECKLY_CLI" --locked
+      - name: Keep line endings as committed
+        # Windows would write CRLF, and the packs would not join.
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The commit that GitHub signs as the source.
