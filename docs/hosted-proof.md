@@ -1,8 +1,10 @@
 # Proof on GitHub
 
-Plan for [T04](https://github.com/deckly-app/Deckly/issues/21). Neither hosted run
-has been performed. It pushes to a public repository and leaves public, permanent
-signature records, so the owner approves it first.
+Plan for [T04](https://github.com/deckly-app/Deckly/issues/21). It leaves public,
+permanent signature records, so the owner approves each hosted run first. Run 1
+was approved on 2026-12-24. Its first attempt (51475135806) built on all three
+systems but could not join the packs: Windows had written `assets/hello.svg`
+with CRLF. Nothing was signed. The builder now keeps line endings as committed.
 
 ## Before the run
 
@@ -29,7 +31,7 @@ When it is finished, in a new empty folder:
 gh run download $RUN -R $R -n deckly-package -n impostor
 C=$(gh run view $RUN -R $R --json headSha --jq .headSha)
 B=$R/.github/workflows/build-plugin.yml
-PIN=b107a84c893c38c190ba75a5cd7f03a78bddf7a7
+PIN=5b10a54fe1ebcda03845b64735ae68c61dfc2562
 P=deckly-package/plugin.decklyPlugin
 I=impostor/impostor.decklyPlugin
 OTHER=$(printf '0%.0s' $(seq 40))

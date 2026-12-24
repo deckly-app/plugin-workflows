@@ -180,7 +180,7 @@ fn the_sample_shows_an_accepted_and_a_refused_build() {
     let jobs = sample["jobs"].as_object().unwrap();
     assert_eq!(
         jobs["build"]["uses"],
-        "deckly-app/plugin-workflows/.github/workflows/build-plugin.yml@b107a84c893c38c190ba75a5cd7f03a78bddf7a7"
+        "deckly-app/plugin-workflows/.github/workflows/build-plugin.yml@5b10a54fe1ebcda03845b64735ae68c61dfc2562"
     );
     // The other job signs too, but as the sample's own workflow.
     let own = &jobs["impostor"];
