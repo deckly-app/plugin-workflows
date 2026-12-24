@@ -59,6 +59,20 @@ Also record:
   sample's `impostor`) has attestations write. GitHub adds Metadata read.
 - In the same place, that every job ran on a GitHub-hosted runner.
 
+## Result of run 1
+
+[Run 51479684361](https://github.com/deckly-app/plugin-workflows/actions/runs/51479684361),
+source `4a4d6fd5d7528251f518fcf88c04d43cf53cd501`, checked on 2026-12-24.
+
+- Checks 1 and 3 accepted; 2, 4, 5 and 6 refused, for the reasons in the table.
+- Package SHA-256: `aee1a87f9eedaffee9dfcbb3a3389bce0018864e7f65d7bd8175686cab31ff6c`.
+  Its manifest names all three systems.
+- The logs show Contents read for `build`, only Metadata read for `merge`, and
+  Attestations write only for `attest` and `impostor`. Every job ran on a
+  GitHub image.
+
+Run 2 has not been made.
+
 ## Run 2: a plugin in another repository
 
 Run 1 distinguishes the commits but uses the same repository for both.
